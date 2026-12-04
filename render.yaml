@@ -1,0 +1,8 @@
+# SIZZR foot scan — static site (free). Do not attach this Blueprint to
+# ybi-proofs, team-green-rider-portal, or any other existing service.
+services:
+  - type: web
+    name: sizzr
+    runtime: static
+    buildCommand: "true"
+    staticPublishPath: .

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>SIZZR — Foot Scan</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="wordmark">SIZZR</span><span class="tag">FOOT&nbsp;SCAN</span></div>
+  <div class="stripes" aria-hidden="true"></div>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section id="home" class="view">
+    <h1>Know your size.<br><em>Exactly.</em></h1>
+    <p class="lede">Print the sheet, stand on it, snap one photo. We measure your foot to the millimetre, right here on your phone.</p>
+
+    <ol class="steps">
+      <li><b>1</b><span><strong>Print</strong> the template at <strong>100% / Actual size</strong>. Lay it flat on a hard floor.</span></li>
+      <li><b>2</b><span><strong>Stand</strong> in a thin, dark sock with your heel tucked against the line.</span></li>
+      <li><b>3</b><span><strong>Snap</strong> from directly above, 40–50&nbsp;cm up, with all four black squares in shot.</span></li>
+    </ol>
+
+    <div class="actions">
+      <a class="btn ghost" href="template/SIZZR_foot_scan_template_A4.pdf" download>Download template&nbsp;(A4)</a>
+      <label class="btn primary" id="btnCamera" for="fileCamera"><span>Take photo</span></label>
+      <label class="btn dark" id="btnUpload" for="fileUpload"><span>Upload a photo</span></label>
+      <input id="fileCamera" type="file" accept="image/*" capture="environment" hidden>
+      <input id="fileUpload" type="file" accept="image/*" hidden>
+    </div>
+    <p class="small bigger">Feet over 27&nbsp;cm? <a href="template/SIZZR_foot_scan_template_A3.pdf" download>Use the A3 template</a>.</p>
+
+    <div class="samples">
+      <h3>No printer handy? Try a sample</h3>
+      <div class="chips">
+        <button class="chip" data-sample="samples/sample_ok_1.jpg">Sample scan A</button>
+        <button class="chip" data-sample="samples/sample_ok_2.jpg">Sample scan B</button>
+        <button class="chip" data-sample="samples/sample_scaled.jpg">Print at 94%</button>
+        <button class="chip" data-sample="samples/sample_marker_covered.jpg">Marker covered</button>
+      </div>
+    </div>
+    <p class="privacy"><b>Private by design.</b> Your photo is analysed on this device. It is never uploaded.</p>
+  </section>
+
+  <!-- BUSY -->
+  <section id="busy" class="view" hidden>
+    <div class="spinner" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <h2 id="busyText">Reading your foot…</h2>
+    <p class="small" id="busySub"></p>
+  </section>
+
+  <!-- ERROR -->
+  <section id="error" class="view" hidden>
+    <div class="errhead"><span class="x">✕</span><h2 id="errTitle">Not quite</h2></div>
+    <p id="errMsg" class="errmsg"></p>
+    <div class="tips" id="errTips"></div>
+    <div class="actions">
+      <button class="btn primary" id="btnRetry"><span>Try again</span></button>
+    </div>
+  </section>
+
+  <!-- RULER GATE -->
+  <section id="gate" class="view" hidden>
+    <div class="errhead"><span class="x q">?</span><h2>One quick check</h2></div>
+    <p class="errmsg">We couldn’t see the edges of the sheet (a pale table makes them vanish), so we can’t confirm it printed at 100%.</p>
+    <p class="errmsg">Hold a ruler to the printed <strong>100&nbsp;mm</strong> scale on the right-hand side of your sheet. Does it measure exactly 100&nbsp;mm?</p>
+    <div class="actions">
+      <button class="btn primary" id="gateYes"><span>Yes — 100 mm</span></button>
+      <button class="btn ghost" id="gateNo"><span>No — it’s short</span></button>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="result" class="view" hidden>
+    <div class="hero">
+      <div class="hero-top"><span>Your foot</span><span class="badge" id="fitBadge">STANDARD</span></div>
+      <div class="big">
+        <div><span class="num" id="outLen">—</span><small>Length · mm</small></div>
+        <div><span class="num" id="outWid">—</span><small>Ball width · mm</small></div>
+      </div>
+      <div class="gauge" aria-label="Fit width">
+        <div class="seg"><i>NARROW</i></div><div class="seg"><i>STANDARD</i></div><div class="seg"><i>WIDE</i></div>
+        <span class="pin" id="gaugePin"></span>
+      </div>
+      <div class="substats">
+        <div><b id="outRatio">—</b><small>Width ÷ length</small></div>
+        <div><b id="outHeel">—</b><small>Heel width · mm</small></div>
+        <div><b id="outMondo">—</b><small>Mondopoint</small></div>
+      </div>
+    </div>
+
+    <h3 class="sec">Your size</h3>
+    <table class="sizes">
+      <thead><tr><th></th><th>Men’s</th><th>Women’s</th></tr></thead>
+      <tbody>
+        <tr><th>AU</th><td id="mAU"></td><td id="wAU"></td></tr>
+        <tr><th>UK</th><td id="mUK"></td><td id="wUK"></td></tr>
+        <tr><th>US</th><td id="mUS"></td><td id="wUS"></td></tr>
+        <tr><th>EU</th><td id="mEU"></td><td id="wEU"></td></tr>
+      </tbody>
+    </table>
+    <p class="small">Standard published size charts, rounded to the nearest half size. <strong>Sizing varies by brand and shoe</strong> — always check the brand’s own chart, and go up a half size if you’re between sizes or like a roomier fit.</p>
+
+    <h3 class="sec">The scan</h3>
+    <canvas id="overlay" aria-label="Top-down view of your foot with measurement lines"></canvas>
+    <ul class="checks" id="checks"></ul>
+
+    <div class="actions">
+      <button class="btn primary" id="btnAgain"><span>Scan again</span></button>
+    </div>
+    <p class="small">Measured with a thin sock on, standing. Accuracy is typically within 1–3&nbsp;mm in good light. Prototype — not a medical or podiatric measurement.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="stripes thin" aria-hidden="true"></div>
+  <p><b>SIZZR</b> foot scan · prototype · by YBI Creative</p>
+  <p class="loadstate" id="loadState">Loading scanner…</p>
+</footer>
+
+<script charset="utf-8" src="vendor/opencv.js"></script>
+<script charset="utf-8" src="sizzr-core.js"></script>
+<script charset="utf-8" src="app.js"></script>
+</body>
+</html>
